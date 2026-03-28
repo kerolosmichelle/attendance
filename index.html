@@ -38,6 +38,8 @@
     .btn-out:hover:not(:disabled) { background: rgba(248,113,113,.2); }
     .btn-export { background: transparent; border-color: var(--border2); color: var(--muted); margin-left: auto; }
     .btn-export:hover { color: var(--text); background: var(--surface2); }
+    .btn-clear { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+    .btn-clear:hover { background: rgba(248,113,113,.2); }
     .btn:disabled { opacity: .3; cursor: not-allowed; }
     .session-banner { background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 10px; padding: .85rem 1.25rem; display: none; align-items: center; gap: 12px; margin-bottom: 1.5rem; font-size: 13px; color: var(--accent); font-family: var(--mono); }
     .session-banner.show { display: flex; }
@@ -123,6 +125,24 @@
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Export CSV
     </button>
+    <button class="btn btn-clear" onclick="clearAll()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V2h4v2M5 4l1 9h4l1-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Delete All
+    </button>
+  </div>
+
+  <div id="confirmOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;">
+    <div style="background:var(--surface);border:1px solid var(--red-border);border-radius:14px;padding:2rem;max-width:360px;width:90%;text-align:center;">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V2h4v2M5 4l1 9h4l1-9" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px;">Delete all records?</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;font-family:var(--mono);">This cannot be undone.</div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button onclick="cancelClear()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Cancel</button>
+        <button onclick="confirmClear()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--red-dim);border:1px solid var(--red-border);color:var(--red);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Yes, delete all</button>
+      </div>
+    </div>
   </div>
 
   <div class="session-banner" id="sessionBanner">
@@ -254,6 +274,24 @@
         btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Copy salary number`;
       }, 2000);
     });
+  }
+
+  function clearAll() {
+    const ov = document.getElementById('confirmOverlay');
+    ov.style.display = 'flex';
+  }
+  function cancelClear() {
+    document.getElementById('confirmOverlay').style.display = 'none';
+  }
+  function confirmClear() {
+    records = [];
+    active = null;
+    save();
+    document.getElementById('confirmOverlay').style.display = 'none';
+    document.getElementById('btnIn').disabled  = false;
+    document.getElementById('btnOut').disabled = true;
+    document.getElementById('sessionBanner').classList.remove('show');
+    render();
   }
 
   function render() {

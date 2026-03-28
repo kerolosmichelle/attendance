@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f14; --surface: #14171e; --surface2: #1c2029;
+      --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+      --text: #e8eaf0; --muted: #6b7280;
+      --accent: #4ade80; --accent-dim: rgba(74,222,128,0.12); --accent-border: rgba(74,222,128,0.35);
+      --red: #f87171; --red-dim: rgba(248,113,113,0.12); --red-border: rgba(248,113,113,0.35);
+      --blue: #60a5fa; --blue-dim: rgba(96,165,250,0.12);
+      --gold: #facc15; --gold-dim: rgba(250,204,21,0.10); --gold-border: rgba(250,204,21,0.30);
+      --mono: 'DM Mono', monospace; --display: 'Syne', sans-serif;
+    }
+    body { font-family: var(--display); background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { border-bottom: 1px solid var(--border); padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; position: sticky; top: 0; background: var(--bg); z-index: 10; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 12px var(--accent)}50%{opacity:.5;box-shadow:0 0 4px var(--accent)} }
+    .logo h1 { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .live-clock { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+    main { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; margin-bottom: 2rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .stat-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
+    .stat-val.green { color: var(--accent); }
+    .action-bar { display: flex; gap: 10px; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 8px; font-family: var(--display); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all .15s; letter-spacing: .01em; }
+    .btn-in  { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+    .btn-in:hover:not(:disabled) { background: rgba(74,222,128,.2); }
+    .btn-out { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+    .btn-out:hover:not(:disabled) { background: rgba(248,113,113,.2); }
+    .btn-export { background: transparent; border-color: var(--border2); color: var(--muted); margin-left: auto; }
+    .btn-export:hover { color: var(--text); background: var(--surface2); }
+    .btn:disabled { opacity: .3; cursor: not-allowed; }
+    .session-banner { background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 10px; padding: .85rem 1.25rem; display: none; align-items: center; gap: 12px; margin-bottom: 1.5rem; font-size: 13px; color: var(--accent); font-family: var(--mono); }
+    .session-banner.show { display: flex; }
+    .session-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s ease-in-out infinite; flex-shrink: 0; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .table-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-title { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .record-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--surface2); border-bottom: 1px solid var(--border); }
+    tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 13px; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface2); }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; font-family: var(--display); }
+    .badge-active { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+    .badge-done   { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,165,250,.3); }
+    .del-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 14px; padding: 4px 8px; border-radius: 6px; transition: all .15s; font-family: var(--mono); }
+    .del-btn:hover { color: var(--red); background: var(--red-dim); }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 13px; font-family: var(--mono); }
+    .live-dur { color: var(--accent); }
+
+    /* ── Salary Section ── */
+    .salary-section { margin-top: 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .salary-section-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .salary-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--gold-dim); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; }
+    .salary-section-title { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .salary-body { padding: 1.5rem; }
+
+    /* Hero */
+    .salary-hero { background: var(--gold-dim); border: 1px solid var(--gold-border); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; margin-bottom: 1.25rem; }
+    .hero-month { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); opacity: .65; margin-bottom: 10px; }
+    .hero-amount { font-family: var(--mono); font-size: 52px; font-weight: 500; color: var(--gold); letter-spacing: -.02em; line-height: 1; margin-bottom: 8px; }
+    .hero-hrs { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
+    .copy-btn { display: inline-flex; align-items: center; gap: 7px; background: rgba(250,204,21,.15); border: 1px solid var(--gold-border); color: var(--gold); border-radius: 8px; padding: 9px 22px; font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; }
+    .copy-btn:hover { background: rgba(250,204,21,.25); }
+    .copy-btn.copied { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+
+    /* Formula */
+    .formula-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .65rem 1rem; margin-bottom: 1.25rem; font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .formula-bar .hl { color: var(--gold); }
+
+    /* Cards */
+    .earn-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; }
+    .earn-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+    .earn-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .earn-val { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--gold); }
+    .earn-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <h1>Attendance</h1>
+  </div>
+  <div class="live-clock" id="liveClock">—</div>
+</header>
+
+<main>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">Today</div><div class="stat-val green" id="statToday">—</div></div>
+    <div class="stat-card"><div class="stat-label">This week</div><div class="stat-val" id="statWeek">—</div></div>
+    <div class="stat-card"><div class="stat-label">This month</div><div class="stat-val" id="statMonth">—</div></div>
+    <div class="stat-card"><div class="stat-label">Days logged</div><div class="stat-val" id="statDays">0</div></div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-in" id="btnIn" onclick="clockIn()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Clock In
+    </button>
+    <button class="btn btn-out" id="btnOut" onclick="clockOut()" disabled>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+      Clock Out
+    </button>
+    <button class="btn btn-export" onclick="exportCSV()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Export CSV
+    </button>
+  </div>
+
+  <div class="session-banner" id="sessionBanner">
+    <div class="session-dot"></div>
+    <span id="sessionText">Session in progress — 00:00:00</span>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">Work Log</span>
+      <span class="record-count" id="recCount">0 records</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Total Work Time</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Monthly Salary -->
+  <div class="salary-section">
+    <div class="salary-section-header">
+      <div class="salary-icon">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 4h6a2 2 0 010 4H5a2 2 0 000 4h7" stroke="#facc15" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <span class="salary-section-title">Monthly Salary</span>
+    </div>
+    <div class="salary-body">
+
+      <div class="salary-hero">
+        <div class="hero-month" id="heroMonth">—</div>
+        <div class="hero-amount" id="heroAmount">0.00</div>
+        <div class="hero-hrs" id="heroHrs">0.00 hours worked this month</div>
+        <button class="copy-btn" id="copyBtn" onclick="copySalary()">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Copy salary number
+        </button>
+      </div>
+
+      <div class="formula-bar">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Formula: <span class="hl">1100 &times; 10 &divide; 260 &times; hours_this_month</span>
+        &nbsp;|&nbsp; hourly rate = <span class="hl" id="rateVal">—</span>
+      </div>
+
+      <div class="earn-grid">
+        <div class="earn-card"><div class="earn-label">Today</div><div class="earn-val" id="earnToday">—</div><div class="earn-sub" id="earnTodayH">0.00 hrs</div></div>
+        <div class="earn-card"><div class="earn-label">This week</div><div class="earn-val" id="earnWeek">—</div><div class="earn-sub" id="earnWeekH">0.00 hrs</div></div>
+        <div class="earn-card"><div class="earn-label">This month</div><div class="earn-val" id="earnMonth">—</div><div class="earn-sub" id="earnMonthH">0.00 hrs</div></div>
+        <div class="earn-card"><div class="earn-label">All time</div><div class="earn-val" id="earnTotal">—</div><div class="earn-sub" id="earnTotalH">0.00 hrs</div></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  let records = JSON.parse(localStorage.getItem('att_v2_records') || '[]');
+  let active  = JSON.parse(localStorage.getItem('att_v2_active')  || 'null');
+
+  const RATE    = (1100 * 10) / 260;
+  const fmt     = (ts, o) => new Date(ts).toLocaleString([], o);
+  const fmtTime = ts => fmt(ts, { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const fmtDate = ts => fmt(ts, { weekday:'short', month:'short', day:'numeric' });
+  const fmtDur  = ms => {
+    if (ms < 0) ms = 0;
+    const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000), s = Math.floor((ms%60000)/1000);
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  };
+  const msToHrs = ms => ms / 3600000;
+  const sumMs   = arr => arr.reduce((a,r) => a + (r.inTs && r.outTs ? r.outTs-r.inTs : 0), 0);
+  const sow     = d => { const c=new Date(d); c.setHours(0,0,0,0); c.setDate(c.getDate()-c.getDay()); return c; };
+  const som     = d => new Date(d.getFullYear(), d.getMonth(), 1);
+  const toMoney = ms => (msToHrs(ms) * RATE).toFixed(2);
+  const toHrs   = ms => msToHrs(ms).toFixed(2) + ' hrs';
+
+  let lastMonthMs = 0;
+
+  function save() {
+    localStorage.setItem('att_v2_records', JSON.stringify(records));
+    localStorage.setItem('att_v2_active',  JSON.stringify(active));
+  }
+
+  function clockIn() {
+    if (active) return;
+    active = { id: Date.now(), inTs: Date.now(), outTs: null };
+    document.getElementById('btnIn').disabled  = true;
+    document.getElementById('btnOut').disabled = false;
+    document.getElementById('sessionBanner').classList.add('show');
+    save(); render();
+  }
+
+  function clockOut() {
+    if (!active) return;
+    active.outTs = Date.now();
+    records.unshift(active);
+    active = null;
+    document.getElementById('btnIn').disabled  = false;
+    document.getElementById('btnOut').disabled = true;
+    document.getElementById('sessionBanner').classList.remove('show');
+    save(); render();
+  }
+
+  function deleteRecord(id) {
+    records = records.filter(r => r.id !== id);
+    save(); render();
+  }
+
+  function exportCSV() {
+    const rows = [['Date','Clock In','Clock Out','Duration (hh:mm:ss)']];
+    records.forEach(r => rows.push([fmtDate(r.inTs), fmtTime(r.inTs), r.outTs ? fmtTime(r.outTs) : '', r.outTs ? fmtDur(r.outTs-r.inTs) : '']));
+    const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'attendance_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+  }
+
+  function copySalary() {
+    const val = toMoney(lastMonthMs);
+    navigator.clipboard.writeText(val).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Copy salary number`;
+      }, 2000);
+    });
+  }
+
+  function render() {
+    const now      = new Date();
+    const todayStr = now.toDateString();
+    const done     = records.filter(r => r.outTs);
+    const todayMs  = sumMs(done.filter(r => new Date(r.inTs).toDateString() === todayStr));
+    const weekMs   = sumMs(done.filter(r => new Date(r.inTs) >= sow(now)));
+    const monthMs  = sumMs(done.filter(r => new Date(r.inTs) >= som(now)));
+    const totalMs  = sumMs(done);
+    const days     = new Set(done.map(r => new Date(r.inTs).toDateString())).size;
+    lastMonthMs    = monthMs;
+
+    // Top stats
+    document.getElementById('statToday').textContent = todayMs ? fmtDur(todayMs) : '—';
+    document.getElementById('statWeek').textContent  = weekMs  ? fmtDur(weekMs)  : '—';
+    document.getElementById('statMonth').textContent = monthMs ? fmtDur(monthMs) : '—';
+    document.getElementById('statDays').textContent  = days;
+
+    // Hero salary
+    document.getElementById('heroMonth').textContent  = now.toLocaleString([], { month:'long', year:'numeric' });
+    document.getElementById('heroAmount').textContent = toMoney(monthMs);
+    document.getElementById('heroHrs').textContent    = toHrs(monthMs) + ' worked this month';
+    document.getElementById('rateVal').textContent    = RATE.toFixed(4);
+
+    // Sub cards
+    const sc = (id, hid, ms) => {
+      document.getElementById(id).textContent  = ms > 0 ? toMoney(ms) : '—';
+      document.getElementById(hid).textContent = toHrs(ms);
+    };
+    sc('earnToday','earnTodayH', todayMs);
+    sc('earnWeek', 'earnWeekH',  weekMs);
+    sc('earnMonth','earnMonthH', monthMs);
+    sc('earnTotal','earnTotalH', totalMs);
+
+    // Table
+    const all = active ? [active, ...records] : [...records];
+    document.getElementById('recCount').textContent = records.length + ' record' + (records.length !== 1 ? 's' : '');
+    const body = document.getElementById('logBody');
+    if (!all.length) {
+      body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No records yet — click Clock In to start tracking</div></td></tr>`;
+      return;
+    }
+    body.innerHTML = all.map(r => {
+      const isActive = !r.outTs;
+      const durCell  = isActive ? `<span class="live-dur" data-in="${r.inTs}">—</span>` : fmtDur(r.outTs-r.inTs);
+      const badge    = isActive ? `<span class="badge badge-active"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span> Active</span>` : `<span class="badge badge-done">Done</span>`;
+      const del      = isActive ? '' : `<button class="del-btn" onclick="deleteRecord(${r.id})">&#x2715;</button>`;
+      return `<tr><td>${fmtDate(r.inTs)}</td><td>${fmtTime(r.inTs)}</td><td>${r.outTs ? fmtTime(r.outTs) : '<span style="color:var(--muted)">—</span>'}</td><td>${durCell}</td><td>${badge}</td><td>${del}</td></tr>`;
+    }).join('');
+  }
+
+  if (active) {
+    document.getElementById('btnIn').disabled  = true;
+    document.getElementById('btnOut').disabled = false;
+    document.getElementById('sessionBanner').classList.add('show');
+  }
+
+  setInterval(() => {
+    document.getElementById('liveClock').textContent = new Date().toLocaleString([], { weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.querySelectorAll('.live-dur[data-in]').forEach(el => { el.textContent = fmtDur(Date.now()-Number(el.dataset.in)); });
+    if (active) document.getElementById('sessionText').textContent = 'Session in progress — ' + fmtDur(Date.now()-active.inTs);
+    render();
+  }, 1000);
+
+  render();
+</script>
+</body>
+</html>

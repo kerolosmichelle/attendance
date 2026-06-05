@@ -101,6 +101,15 @@
     .modal-confirm { flex: 1; padding: 9px 0; border-radius: 8px; background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; }
     .modal-confirm:hover { background: rgba(74,222,128,.2); }
 
+    /* ── Add Hours Modal ── */
+    .hours-input { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 14px; color: var(--text); font-family: var(--mono); font-size: 20px; outline: none; text-align: center; margin-bottom: 6px; }
+    .hours-input:focus { border-color: var(--accent-border); }
+    .hours-hint { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 14px; }
+    .btn-add-hours { background: rgba(96,165,250,0.12); border-color: rgba(96,165,250,0.35); color: var(--blue); }
+    .btn-add-hours:hover:not(:disabled) { background: rgba(96,165,250,0.22); }
+    .btn-remove-hours { background: rgba(251,146,60,0.12); border-color: rgba(251,146,60,0.35); color: #fb923c; }
+    .btn-remove-hours:hover:not(:disabled) { background: rgba(251,146,60,0.22); }
+
     /* ── Confirm delete overlay ── */
     .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 300; align-items: center; justify-content: center; }
     .confirm-overlay.show { display: flex; }
@@ -149,6 +158,14 @@
     <button class="btn btn-out" id="btnOut" onclick="tryClockOut()" disabled>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
       Clock Out
+    </button>
+    <button class="btn btn-add-hours" id="btnAddHours" onclick="openAddHours()" disabled>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Add Hours
+    </button>
+    <button class="btn btn-remove-hours" id="btnRemoveHours" onclick="openRemoveHours()" disabled>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Remove Hours
     </button>
     <button class="btn btn-export" onclick="exportCSV()">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -201,6 +218,38 @@
     <div class="modal-actions">
       <button class="modal-cancel" onclick="closePwModal()">Cancel</button>
       <button class="modal-confirm" onclick="submitPassword()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Hours Modal -->
+<div class="modal-overlay" id="addHoursModal">
+  <div class="modal-box">
+    <div class="modal-title" id="addHoursTitle">Add Hours</div>
+    <div class="modal-sub" id="addHoursSub">Enter password first</div>
+    <input class="modal-input" id="addHoursPw" type="password" placeholder="Password" autocomplete="off" />
+    <div class="modal-error" id="addHoursPwError"></div>
+    <input class="hours-input" id="addHoursVal" type="number" min="0.1" max="24" step="0.5" placeholder="10" style="display:none;" />
+    <div class="hours-hint" id="addHoursHint" style="display:none;">Hours to add (e.g. 10, 7.5)</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeAddHours()">Cancel</button>
+      <button class="modal-confirm" id="addHoursConfirmBtn" onclick="submitAddHours()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Remove Hours Modal -->
+<div class="modal-overlay" id="removeHoursModal">
+  <div class="modal-box">
+    <div class="modal-title" id="removeHoursTitle">Remove Hours</div>
+    <div class="modal-sub" id="removeHoursSub">Enter password first</div>
+    <input class="modal-input" id="removeHoursPw" type="password" placeholder="Password" autocomplete="off" />
+    <div class="modal-error" id="removeHoursPwError"></div>
+    <input class="hours-input" id="removeHoursVal" type="number" min="0.1" max="999" step="0.5" placeholder="10" style="display:none;" />
+    <div class="hours-hint" id="removeHoursHint" style="display:none;">Hours to remove (e.g. 10, 7.5)</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeRemoveHours()">Cancel</button>
+      <button class="modal-confirm" style="background:rgba(251,146,60,0.15);border-color:rgba(251,146,60,0.35);color:#fb923c;" onclick="submitRemoveHours()">Confirm</button>
     </div>
   </div>
 </div>
@@ -259,7 +308,11 @@
     return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   };
   const msToHrs = ms => (ms / 3600000).toFixed(2);
-  const sumMs   = arr => arr.reduce((a,r) => a + (r.inTs && r.outTs ? r.outTs - r.inTs : 0), 0);
+  const sumMs   = arr => arr.reduce((a,r) => {
+    if (!r.inTs || !r.outTs) return a;
+    if (r.negative) return a - (r.inTs - r.outTs);
+    return a + (r.outTs - r.inTs);
+  }, 0);
   const sow     = d => { const c=new Date(d); c.setHours(0,0,0,0); c.setDate(c.getDate()-c.getDay()); return c; };
   const som     = d => new Date(d.getFullYear(), d.getMonth(), 1);
 
@@ -309,6 +362,141 @@
   }
   function cancelConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); confirmCb = null; }
   function doConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); if (confirmCb) confirmCb(); confirmCb = null; }
+
+  // ── Add Hours modal ──────────────────────────────────────────
+  let addHoursPersonIdx = null;
+  let addHoursPwVerified = false;
+
+  function openAddHours() {
+    if (currentPerson === null) return;
+    addHoursPersonIdx = currentPerson;
+    addHoursPwVerified = false;
+    document.getElementById('addHoursTitle').textContent = PERSONS[addHoursPersonIdx].name;
+    document.getElementById('addHoursSub').textContent = 'Enter password to add hours';
+    document.getElementById('addHoursPw').value = '';
+    document.getElementById('addHoursPw').style.display = '';
+    document.getElementById('addHoursPwError').textContent = '';
+    document.getElementById('addHoursVal').style.display = 'none';
+    document.getElementById('addHoursVal').value = '';
+    document.getElementById('addHoursHint').style.display = 'none';
+    document.getElementById('addHoursModal').classList.add('show');
+    setTimeout(() => document.getElementById('addHoursPw').focus(), 100);
+  }
+
+  function closeAddHours() {
+    document.getElementById('addHoursModal').classList.remove('show');
+    addHoursPersonIdx = null;
+    addHoursPwVerified = false;
+  }
+
+  function submitAddHours() {
+    if (!addHoursPwVerified) {
+      // Step 1: verify password
+      const pw = document.getElementById('addHoursPw').value;
+      if (pw === 'Mark@123') {
+        addHoursPwVerified = true;
+        document.getElementById('addHoursPw').style.display = 'none';
+        document.getElementById('addHoursPwError').textContent = '';
+        document.getElementById('addHoursSub').textContent = 'How many hours to add?';
+        document.getElementById('addHoursVal').style.display = '';
+        document.getElementById('addHoursHint').style.display = '';
+        document.getElementById('addHoursVal').value = '10';
+        setTimeout(() => { document.getElementById('addHoursVal').focus(); document.getElementById('addHoursVal').select(); }, 100);
+      } else {
+        const inp = document.getElementById('addHoursPw');
+        inp.classList.add('error');
+        document.getElementById('addHoursPwError').textContent = 'Incorrect password.';
+        inp.value = '';
+        setTimeout(() => inp.classList.remove('error'), 400);
+      }
+    } else {
+      // Step 2: add the hours as a manual record
+      const hrs = parseFloat(document.getElementById('addHoursVal').value);
+      if (isNaN(hrs) || hrs <= 0) {
+        document.getElementById('addHoursVal').classList.add('error');
+        setTimeout(() => document.getElementById('addHoursVal').classList.remove('error'), 400);
+        return;
+      }
+      const ms = hrs * 3600000;
+      const now = Date.now();
+      const record = { id: now, inTs: now - ms, outTs: now, manual: true };
+      const records = getRecords(addHoursPersonIdx);
+      records.unshift(record);
+      saveRecords(addHoursPersonIdx, records);
+      closeAddHours();
+      renderCurrentPerson();
+    }
+  }
+
+  document.getElementById('addHoursPw').addEventListener('keydown', e => { if (e.key === 'Enter') submitAddHours(); });
+  document.getElementById('addHoursVal').addEventListener('keydown', e => { if (e.key === 'Enter') submitAddHours(); });
+
+  // ── Remove Hours modal ───────────────────────────────────────
+  let removeHoursPersonIdx = null;
+  let removeHoursPwVerified = false;
+
+  function openRemoveHours() {
+    if (currentPerson === null) return;
+    removeHoursPersonIdx = currentPerson;
+    removeHoursPwVerified = false;
+    document.getElementById('removeHoursTitle').textContent = PERSONS[removeHoursPersonIdx].name;
+    document.getElementById('removeHoursSub').textContent = 'Enter password to remove hours';
+    document.getElementById('removeHoursPw').value = '';
+    document.getElementById('removeHoursPw').style.display = '';
+    document.getElementById('removeHoursPwError').textContent = '';
+    document.getElementById('removeHoursVal').style.display = 'none';
+    document.getElementById('removeHoursVal').value = '';
+    document.getElementById('removeHoursHint').style.display = 'none';
+    document.getElementById('removeHoursModal').classList.add('show');
+    setTimeout(() => document.getElementById('removeHoursPw').focus(), 100);
+  }
+
+  function closeRemoveHours() {
+    document.getElementById('removeHoursModal').classList.remove('show');
+    removeHoursPersonIdx = null;
+    removeHoursPwVerified = false;
+  }
+
+  function submitRemoveHours() {
+    if (!removeHoursPwVerified) {
+      const pw = document.getElementById('removeHoursPw').value;
+      if (pw === 'Mark@123') {
+        removeHoursPwVerified = true;
+        document.getElementById('removeHoursPw').style.display = 'none';
+        document.getElementById('removeHoursPwError').textContent = '';
+        document.getElementById('removeHoursSub').textContent = 'How many hours to remove?';
+        document.getElementById('removeHoursVal').style.display = '';
+        document.getElementById('removeHoursHint').style.display = '';
+        document.getElementById('removeHoursVal').value = '10';
+        setTimeout(() => { document.getElementById('removeHoursVal').focus(); document.getElementById('removeHoursVal').select(); }, 100);
+      } else {
+        const inp = document.getElementById('removeHoursPw');
+        inp.classList.add('error');
+        document.getElementById('removeHoursPwError').textContent = 'Incorrect password.';
+        inp.value = '';
+        setTimeout(() => inp.classList.remove('error'), 400);
+      }
+    } else {
+      const hrs = parseFloat(document.getElementById('removeHoursVal').value);
+      if (isNaN(hrs) || hrs <= 0) {
+        document.getElementById('removeHoursVal').classList.add('error');
+        setTimeout(() => document.getElementById('removeHoursVal').classList.remove('error'), 400);
+        return;
+      }
+      const ms = hrs * 3600000;
+      const now = Date.now();
+      // Save as a negative manual record
+      const record = { id: now, inTs: now, outTs: now - ms, manual: true, negative: true };
+      const records = getRecords(removeHoursPersonIdx);
+      records.unshift(record);
+      saveRecords(removeHoursPersonIdx, records);
+      closeRemoveHours();
+      renderCurrentPerson();
+    }
+  }
+
+  document.getElementById('removeHoursPw').addEventListener('keydown', e => { if (e.key === 'Enter') submitRemoveHours(); });
+  document.getElementById('removeHoursVal').addEventListener('keydown', e => { if (e.key === 'Enter') submitRemoveHours(); });
 
   // ── Person selection ─────────────────────────────────────────
   function selectPerson(idx) {
@@ -439,6 +627,8 @@
       document.getElementById('statDays').textContent = '0';
       document.getElementById('btnIn').disabled = true;
       document.getElementById('btnOut').disabled = true;
+      document.getElementById('btnAddHours').disabled = true;
+      document.getElementById('btnRemoveHours').disabled = true;
       document.getElementById('sessionBanner').classList.remove('show');
       return;
     }
@@ -462,6 +652,8 @@
     document.getElementById('tablePersonName').textContent = PERSONS[idx].name;
     document.getElementById('btnIn').disabled  = !!active;
     document.getElementById('btnOut').disabled = !active;
+    document.getElementById('btnAddHours').disabled = false;
+    document.getElementById('btnRemoveHours').disabled = false;
 
     if (active) {
       document.getElementById('sessionBanner').classList.add('show');
@@ -484,13 +676,24 @@
 
     const rows = all.map(r => {
       const isActive = !r.outTs;
-      const durCell  = isActive ? `<span class="live-dur" data-in="${r.inTs}">—</span>` : fmtDur(r.outTs - r.inTs);
-      const hrsCell  = isActive ? '—' : msToHrs(r.outTs - r.inTs);
+      const isNeg    = r.negative;
+      const durMs    = isNeg ? (r.inTs - r.outTs) : (r.outTs - r.inTs);
+      const durCell  = isActive ? `<span class="live-dur" data-in="${r.inTs}">—</span>` : fmtDur(durMs);
       const badge    = isActive
         ? `<span class="badge badge-active"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span> Active</span>`
-        : `<span class="badge badge-done">Done</span>`;
+        : isNeg
+          ? `<span class="badge" style="background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.35);">Removed</span>`
+          : r.manual
+            ? `<span class="badge" style="background:rgba(96,165,250,0.12);color:var(--blue);border:1px solid rgba(96,165,250,0.35);">Manual</span>`
+            : `<span class="badge badge-done">Done</span>`;
       const del      = isActive ? '' : `<button class="del-btn" onclick="deleteRecord(${idx}, ${r.id})">&#x2715;</button>`;
-      return `<tr><td>${fmtDate(r.inTs)}</td><td>${fmtTime(r.inTs)}</td><td>${r.outTs ? fmtTime(r.outTs) : '<span style="color:var(--muted)">—</span>'}</td><td>${durCell}</td><td>${badge}</td><td>${del}</td></tr>`;
+      const inCell   = r.manual ? '<span style="color:var(--muted);font-size:11px;">manual entry</span>' : fmtTime(r.inTs);
+      const outCell  = isNeg
+        ? `<span style="color:var(--red)">−${msToHrs(durMs)} hrs</span>`
+        : r.manual
+          ? `<span style="color:var(--blue)">+${msToHrs(durMs)} hrs</span>`
+          : (r.outTs ? fmtTime(r.outTs) : '<span style="color:var(--muted)">—</span>');
+      return `<tr><td>${fmtDate(r.inTs)}</td><td>${inCell}</td><td>${outCell}</td><td>${durCell}</td><td>${badge}</td><td>${del}</td></tr>`;
     });
 
     // Total hours row

@@ -14,7 +14,6 @@
       --accent: #4ade80; --accent-dim: rgba(74,222,128,0.12); --accent-border: rgba(74,222,128,0.35);
       --red: #f87171; --red-dim: rgba(248,113,113,0.12); --red-border: rgba(248,113,113,0.35);
       --blue: #60a5fa; --blue-dim: rgba(96,165,250,0.12);
-      --gold: #facc15; --gold-dim: rgba(250,204,21,0.10); --gold-border: rgba(250,204,21,0.30);
       --mono: 'DM Mono', monospace; --display: 'Syne', sans-serif;
     }
     body { font-family: var(--display); background: var(--bg); color: var(--text); min-height: 100vh; }
@@ -24,29 +23,51 @@
     @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 12px var(--accent)}50%{opacity:.5;box-shadow:0 0 4px var(--accent)} }
     .logo h1 { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .live-clock { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-    main { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    main { padding: 2rem; max-width: 1000px; margin: 0 auto; }
+
+    /* ── Person Selector ── */
+    .person-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; align-items: center; }
+    .person-selector-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+    .person-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 8px; font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--surface2); color: var(--muted); transition: all .15s; }
+    .person-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+    .person-btn.active { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+    .person-btn.clocked-in { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+    .person-btn .pip { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: none; animation: pulse 1.5s ease-in-out infinite; }
+    .person-btn.clocked-in .pip { display: inline-block; }
+
+    /* ── Stats ── */
     .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; margin-bottom: 2rem; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
     .stat-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); }
     .stat-val.green { color: var(--accent); }
+
+    /* ── Action bar ── */
     .action-bar { display: flex; gap: 10px; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 8px; font-family: var(--display); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all .15s; letter-spacing: .01em; }
     .btn-in  { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
     .btn-in:hover:not(:disabled) { background: rgba(74,222,128,.2); }
     .btn-out { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
     .btn-out:hover:not(:disabled) { background: rgba(248,113,113,.2); }
-    .btn-export { background: transparent; border-color: var(--border2); color: var(--muted); margin-left: auto; }
+    .btn-export { background: transparent; border-color: var(--border2); color: var(--muted); }
     .btn-export:hover { color: var(--text); background: var(--surface2); }
+    .btn-export-all { background: transparent; border-color: var(--border2); color: var(--muted); }
+    .btn-export-all:hover { color: var(--text); background: var(--surface2); }
     .btn-clear { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
     .btn-clear:hover { background: rgba(248,113,113,.2); }
     .btn:disabled { opacity: .3; cursor: not-allowed; }
+    .ml-auto { margin-left: auto; }
+
+    /* ── Session banner ── */
     .session-banner { background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 10px; padding: .85rem 1.25rem; display: none; align-items: center; gap: 12px; margin-bottom: 1.5rem; font-size: 13px; color: var(--accent); font-family: var(--mono); }
     .session-banner.show { display: flex; }
     .session-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s ease-in-out infinite; flex-shrink: 0; }
+
+    /* ── Table ── */
     .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .table-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .table-title { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .table-person { font-size: 13px; font-weight: 600; color: var(--accent); }
     .record-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--surface2); border-bottom: 1px solid var(--border); }
@@ -61,32 +82,28 @@
     .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 13px; font-family: var(--mono); }
     .live-dur { color: var(--accent); }
 
-    /* ── Salary Section ── */
-    .salary-section { margin-top: 2rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .salary-section-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-    .salary-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--gold-dim); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; }
-    .salary-section-title { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    .salary-body { padding: 1.5rem; }
+    /* ── Total hours row ── */
+    .total-row td { background: var(--surface2) !important; color: var(--accent) !important; font-weight: 500; border-top: 1px solid var(--border2) !important; }
 
-    /* Hero */
-    .salary-hero { background: var(--gold-dim); border: 1px solid var(--gold-border); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; margin-bottom: 1.25rem; }
-    .hero-month { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); opacity: .65; margin-bottom: 10px; }
-    .hero-amount { font-family: var(--mono); font-size: 52px; font-weight: 500; color: var(--gold); letter-spacing: -.02em; line-height: 1; margin-bottom: 8px; }
-    .hero-hrs { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 1.5rem; }
-    .copy-btn { display: inline-flex; align-items: center; gap: 7px; background: rgba(250,204,21,.15); border: 1px solid var(--gold-border); color: var(--gold); border-radius: 8px; padding: 9px 22px; font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; }
-    .copy-btn:hover { background: rgba(250,204,21,.25); }
-    .copy-btn.copied { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    /* ── Password Modal ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; padding: 2rem; max-width: 340px; width: 90%; text-align: center; }
+    .modal-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .modal-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 1.5rem; }
+    .modal-input { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 14px; color: var(--text); font-family: var(--mono); font-size: 14px; outline: none; letter-spacing: .15em; margin-bottom: 10px; }
+    .modal-input:focus { border-color: var(--accent-border); }
+    .modal-input.error { border-color: var(--red-border); animation: shake .3s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    .modal-error { font-size: 12px; color: var(--red); font-family: var(--mono); margin-bottom: 10px; min-height: 16px; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-cancel { flex: 1; padding: 9px 0; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); color: var(--muted); font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .modal-confirm { flex: 1; padding: 9px 0; border-radius: 8px; background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); font-family: var(--display); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .modal-confirm:hover { background: rgba(74,222,128,.2); }
 
-    /* Formula */
-    .formula-bar { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .65rem 1rem; margin-bottom: 1.25rem; font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .formula-bar .hl { color: var(--gold); }
-
-    /* Cards */
-    .earn-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; }
-    .earn-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
-    .earn-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-    .earn-val { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--gold); }
-    .earn-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
+    /* ── Confirm delete overlay ── */
+    .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 300; align-items: center; justify-content: center; }
+    .confirm-overlay.show { display: flex; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -105,6 +122,17 @@
 
 <main>
 
+  <!-- Person selector -->
+  <div class="person-selector">
+    <span class="person-selector-label">Select Person</span>
+    <button class="person-btn" id="pb-0" onclick="selectPerson(0)"><span class="pip"></span>Dr. Philip</button>
+    <button class="person-btn" id="pb-1" onclick="selectPerson(1)"><span class="pip"></span>Dr. Mark</button>
+    <button class="person-btn" id="pb-2" onclick="selectPerson(2)"><span class="pip"></span>Kerolos</button>
+    <button class="person-btn" id="pb-3" onclick="selectPerson(3)"><span class="pip"></span>Peter</button>
+    <button class="person-btn" id="pb-4" onclick="selectPerson(4)"><span class="pip"></span>David</button>
+  </div>
+
+  <!-- Stats -->
   <div class="stats">
     <div class="stat-card"><div class="stat-label">Today</div><div class="stat-val green" id="statToday">—</div></div>
     <div class="stat-card"><div class="stat-label">This week</div><div class="stat-val" id="statWeek">—</div></div>
@@ -112,12 +140,13 @@
     <div class="stat-card"><div class="stat-label">Days logged</div><div class="stat-val" id="statDays">0</div></div>
   </div>
 
+  <!-- Action bar -->
   <div class="action-bar">
-    <button class="btn btn-in" id="btnIn" onclick="clockIn()">
+    <button class="btn btn-in" id="btnIn" onclick="tryClockIn()" disabled>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Clock In
     </button>
-    <button class="btn btn-out" id="btnOut" onclick="clockOut()" disabled>
+    <button class="btn btn-out" id="btnOut" onclick="tryClockOut()" disabled>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
       Clock Out
     </button>
@@ -125,87 +154,102 @@
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Export CSV
     </button>
-    <button class="btn btn-clear" onclick="clearAll()">
+    <button class="btn btn-export-all" onclick="exportAllCSV()">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Export All
+    </button>
+    <button class="btn btn-clear ml-auto" onclick="clearCurrent()">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V2h4v2M5 4l1 9h4l1-9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Delete All
     </button>
   </div>
 
-  <div id="confirmOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;">
-    <div style="background:var(--surface);border:1px solid var(--red-border);border-radius:14px;padding:2rem;max-width:360px;width:90%;text-align:center;">
-      <div style="width:44px;height:44px;border-radius:50%;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V2h4v2M5 4l1 9h4l1-9" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <div style="font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px;">Delete all records?</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;font-family:var(--mono);">This cannot be undone.</div>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button onclick="cancelClear()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Cancel</button>
-        <button onclick="confirmClear()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--red-dim);border:1px solid var(--red-border);color:var(--red);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Yes, delete all</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Session banner -->
   <div class="session-banner" id="sessionBanner">
     <div class="session-dot"></div>
     <span id="sessionText">Session in progress — 00:00:00</span>
   </div>
 
+  <!-- Work log table -->
   <div class="table-wrap">
     <div class="table-header">
-      <span class="table-title">Work Log</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="table-title">Work Log</span>
+        <span class="table-person" id="tablePersonName">— Select a person</span>
+      </div>
       <span class="record-count" id="recCount">0 records</span>
     </div>
     <table>
       <thead>
-        <tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Total Work Time</th><th>Status</th><th></th></tr>
+        <tr><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Duration</th><th>Status</th><th></th></tr>
       </thead>
-      <tbody id="logBody"></tbody>
+      <tbody id="logBody">
+        <tr><td colspan="6"><div class="empty-state">Select a person above to view their log</div></td></tr>
+      </tbody>
     </table>
-  </div>
-
-  <!-- Monthly Salary -->
-  <div class="salary-section">
-    <div class="salary-section-header">
-      <div class="salary-icon">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M4 4h6a2 2 0 010 4H5a2 2 0 000 4h7" stroke="#facc15" stroke-width="1.5" stroke-linecap="round"/></svg>
-      </div>
-      <span class="salary-section-title">Monthly Salary</span>
-    </div>
-    <div class="salary-body">
-
-      <div class="salary-hero">
-        <div class="hero-month" id="heroMonth">—</div>
-        <div class="hero-amount" id="heroAmount">0.00</div>
-        <div class="hero-hrs" id="heroHrs">0.00 hours worked this month</div>
-        <button class="copy-btn" id="copyBtn" onclick="copySalary()">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          Copy salary number
-        </button>
-      </div>
-
-      <div class="formula-bar">
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Formula: <span class="hl">1100 &times; 10 &divide; 260 &times; hours_this_month</span>
-        &nbsp;|&nbsp; hourly rate = <span class="hl" id="rateVal">—</span>
-      </div>
-
-      <div class="earn-grid">
-        <div class="earn-card"><div class="earn-label">Today</div><div class="earn-val" id="earnToday">—</div><div class="earn-sub" id="earnTodayH">0.00 hrs</div></div>
-        <div class="earn-card"><div class="earn-label">This week</div><div class="earn-val" id="earnWeek">—</div><div class="earn-sub" id="earnWeekH">0.00 hrs</div></div>
-        <div class="earn-card"><div class="earn-label">This month</div><div class="earn-val" id="earnMonth">—</div><div class="earn-sub" id="earnMonthH">0.00 hrs</div></div>
-        <div class="earn-card"><div class="earn-label">All time</div><div class="earn-val" id="earnTotal">—</div><div class="earn-sub" id="earnTotalH">0.00 hrs</div></div>
-      </div>
-
-    </div>
   </div>
 
 </main>
 
-<script>
-  let records = JSON.parse(localStorage.getItem('att_v2_records') || '[]');
-  let active  = JSON.parse(localStorage.getItem('att_v2_active')  || 'null');
+<!-- Password Modal -->
+<div class="modal-overlay" id="pwModal">
+  <div class="modal-box">
+    <div class="modal-title" id="pwModalTitle">Enter Password</div>
+    <div class="modal-sub" id="pwModalSub">— — —</div>
+    <input class="modal-input" id="pwInput" type="password" placeholder="••••••" autocomplete="off" />
+    <div class="modal-error" id="pwError"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closePwModal()">Cancel</button>
+      <button class="modal-confirm" onclick="submitPassword()">Confirm</button>
+    </div>
+  </div>
+</div>
 
-  const RATE    = (1100 * 10) / 260;
+<!-- Confirm delete overlay -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div style="background:var(--surface);border:1px solid var(--red-border);border-radius:14px;padding:2rem;max-width:360px;width:90%;text-align:center;">
+    <div style="width:44px;height:44px;border-radius:50%;background:var(--red-dim);border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M6 4V2h4v2M5 4l1 9h4l1-9" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div style="font-size:16px;font-weight:500;color:var(--text);margin-bottom:8px;" id="confirmTitle">Delete all records?</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;font-family:var(--mono);">This cannot be undone.</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="cancelConfirm()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--muted);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Cancel</button>
+      <button onclick="doConfirm()" style="flex:1;padding:9px 0;border-radius:8px;background:var(--red-dim);border:1px solid var(--red-border);color:var(--red);font-family:var(--display);font-size:13px;font-weight:500;cursor:pointer;">Yes, delete all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Config ──────────────────────────────────────────────────
+  const PERSONS = [
+    { name: 'Dr. Philip', key: 'philip', password: '1111' },
+    { name: 'Dr. Mark',   key: 'mark',   password: '2222' },
+    { name: 'Kerolos',    key: 'kerolos',password: '3333' },
+    { name: 'Peter',      key: 'peter',  password: '4444' },
+    { name: 'David',      key: 'david',  password: '5555' },
+  ];
+
+  // ── State ────────────────────────────────────────────────────
+  let currentPerson = null; // index into PERSONS
+
+  function storageKey(idx, type) {
+    return `att_v3_${PERSONS[idx].key}_${type}`;
+  }
+  function getRecords(idx) {
+    return JSON.parse(localStorage.getItem(storageKey(idx, 'records')) || '[]');
+  }
+  function getActive(idx) {
+    return JSON.parse(localStorage.getItem(storageKey(idx, 'active')) || 'null');
+  }
+  function saveRecords(idx, records) {
+    localStorage.setItem(storageKey(idx, 'records'), JSON.stringify(records));
+  }
+  function saveActive(idx, active) {
+    localStorage.setItem(storageKey(idx, 'active'), JSON.stringify(active));
+  }
+
+  // ── Formatters ───────────────────────────────────────────────
   const fmt     = (ts, o) => new Date(ts).toLocaleString([], o);
   const fmtTime = ts => fmt(ts, { hour:'2-digit', minute:'2-digit', second:'2-digit' });
   const fmtDate = ts => fmt(ts, { weekday:'short', month:'short', day:'numeric' });
@@ -214,150 +258,267 @@
     const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000), s = Math.floor((ms%60000)/1000);
     return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   };
-  const msToHrs = ms => ms / 3600000;
-  const sumMs   = arr => arr.reduce((a,r) => a + (r.inTs && r.outTs ? r.outTs-r.inTs : 0), 0);
+  const msToHrs = ms => (ms / 3600000).toFixed(2);
+  const sumMs   = arr => arr.reduce((a,r) => a + (r.inTs && r.outTs ? r.outTs - r.inTs : 0), 0);
   const sow     = d => { const c=new Date(d); c.setHours(0,0,0,0); c.setDate(c.getDate()-c.getDay()); return c; };
   const som     = d => new Date(d.getFullYear(), d.getMonth(), 1);
-  const toMoney = ms => (msToHrs(ms) * RATE).toFixed(2);
-  const toHrs   = ms => msToHrs(ms).toFixed(2) + ' hrs';
 
-  let lastMonthMs = 0;
+  // ── Password modal ───────────────────────────────────────────
+  let pwCallback = null;
+  let pwPersonIdx = null;
 
-  function save() {
-    localStorage.setItem('att_v2_records', JSON.stringify(records));
-    localStorage.setItem('att_v2_active',  JSON.stringify(active));
+  function openPwModal(personIdx, actionLabel, cb) {
+    pwPersonIdx = personIdx;
+    pwCallback = cb;
+    document.getElementById('pwModalTitle').textContent = PERSONS[personIdx].name;
+    document.getElementById('pwModalSub').textContent = actionLabel;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').textContent = '';
+    document.getElementById('pwInput').classList.remove('error');
+    document.getElementById('pwModal').classList.add('show');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+  function closePwModal() {
+    document.getElementById('pwModal').classList.remove('show');
+    pwCallback = null;
+    pwPersonIdx = null;
+  }
+  function submitPassword() {
+    const val = document.getElementById('pwInput').value;
+    if (val === PERSONS[pwPersonIdx].password) {
+      const cb = pwCallback;
+      closePwModal();
+      if (cb) cb();
+    } else {
+      const inp = document.getElementById('pwInput');
+      inp.classList.add('error');
+      document.getElementById('pwError').textContent = 'Incorrect password. Try again.';
+      inp.value = '';
+      setTimeout(() => inp.classList.remove('error'), 400);
+      setTimeout(() => inp.focus(), 100);
+    }
+  }
+  document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitPassword(); });
+
+  // ── Confirm dialog ───────────────────────────────────────────
+  let confirmCb = null;
+  function openConfirm(title, cb) {
+    document.getElementById('confirmTitle').textContent = title;
+    confirmCb = cb;
+    document.getElementById('confirmOverlay').classList.add('show');
+  }
+  function cancelConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); confirmCb = null; }
+  function doConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); if (confirmCb) confirmCb(); confirmCb = null; }
+
+  // ── Person selection ─────────────────────────────────────────
+  function selectPerson(idx) {
+    currentPerson = idx;
+    PERSONS.forEach((_, i) => {
+      const btn = document.getElementById(`pb-${i}`);
+      btn.classList.toggle('active', i === idx);
+    });
+    updatePersonButtons();
+    renderCurrentPerson();
   }
 
-  function clockIn() {
-    if (active) return;
-    active = { id: Date.now(), inTs: Date.now(), outTs: null };
-    document.getElementById('btnIn').disabled  = true;
-    document.getElementById('btnOut').disabled = false;
-    document.getElementById('sessionBanner').classList.add('show');
-    save(); render();
-  }
-
-  function clockOut() {
-    if (!active) return;
-    active.outTs = Date.now();
-    records.unshift(active);
-    active = null;
-    document.getElementById('btnIn').disabled  = false;
-    document.getElementById('btnOut').disabled = true;
-    document.getElementById('sessionBanner').classList.remove('show');
-    save(); render();
-  }
-
-  function deleteRecord(id) {
-    records = records.filter(r => r.id !== id);
-    save(); render();
-  }
-
-  function exportCSV() {
-    const rows = [['Date','Clock In','Clock Out','Duration (hh:mm:ss)']];
-    records.forEach(r => rows.push([fmtDate(r.inTs), fmtTime(r.inTs), r.outTs ? fmtTime(r.outTs) : '', r.outTs ? fmtDur(r.outTs-r.inTs) : '']));
-    const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
-    const a = document.createElement('a');
-    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-    a.download = 'attendance_' + new Date().toISOString().slice(0,10) + '.csv';
-    a.click();
-  }
-
-  function copySalary() {
-    const val = toMoney(lastMonthMs);
-    navigator.clipboard.writeText(val).then(() => {
-      const btn = document.getElementById('copyBtn');
-      btn.classList.add('copied');
-      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied!`;
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Copy salary number`;
-      }, 2000);
+  function updatePersonButtons() {
+    PERSONS.forEach((p, i) => {
+      const btn = document.getElementById(`pb-${i}`);
+      const active = getActive(i);
+      btn.classList.toggle('clocked-in', !!active);
     });
   }
 
-  function clearAll() {
-    const ov = document.getElementById('confirmOverlay');
-    ov.style.display = 'flex';
-  }
-  function cancelClear() {
-    document.getElementById('confirmOverlay').style.display = 'none';
-  }
-  function confirmClear() {
-    records = [];
-    active = null;
-    save();
-    document.getElementById('confirmOverlay').style.display = 'none';
-    document.getElementById('btnIn').disabled  = false;
-    document.getElementById('btnOut').disabled = true;
-    document.getElementById('sessionBanner').classList.remove('show');
-    render();
+  // ── Clock In / Out ───────────────────────────────────────────
+  function tryClockIn() {
+    if (currentPerson === null) return;
+    const idx = currentPerson;
+    if (getActive(idx)) return;
+    openPwModal(idx, 'Clock In', () => {
+      const active = { id: Date.now(), inTs: Date.now(), outTs: null };
+      saveActive(idx, active);
+      updatePersonButtons();
+      renderCurrentPerson();
+    });
   }
 
-  function render() {
-    const now      = new Date();
+  function tryClockOut() {
+    if (currentPerson === null) return;
+    const idx = currentPerson;
+    if (!getActive(idx)) return;
+    openPwModal(idx, 'Clock Out', () => {
+      const active = getActive(idx);
+      active.outTs = Date.now();
+      const records = getRecords(idx);
+      records.unshift(active);
+      saveRecords(idx, records);
+      saveActive(idx, null);
+      updatePersonButtons();
+      renderCurrentPerson();
+    });
+  }
+
+  // ── Delete record ────────────────────────────────────────────
+  function deleteRecord(idx, id) {
+    const records = getRecords(idx);
+    saveRecords(idx, records.filter(r => r.id !== id));
+    renderCurrentPerson();
+  }
+
+  // ── Clear all for current person ─────────────────────────────
+  function clearCurrent() {
+    if (currentPerson === null) return;
+    const idx = currentPerson;
+    openConfirm(`Delete all records for ${PERSONS[idx].name}?`, () => {
+      saveRecords(idx, []);
+      saveActive(idx, null);
+      updatePersonButtons();
+      renderCurrentPerson();
+    });
+  }
+
+  // ── Export CSV (current person) ──────────────────────────────
+  function exportCSV() {
+    if (currentPerson === null) return;
+    const idx = currentPerson;
+    const records = getRecords(idx);
+    const rows = [['Person','Date','Clock In','Clock Out','Duration (hh:mm:ss)','Total Hours']];
+    const done = records.filter(r => r.outTs);
+    done.forEach(r => {
+      const ms = r.outTs - r.inTs;
+      rows.push([PERSONS[idx].name, fmtDate(r.inTs), fmtTime(r.inTs), fmtTime(r.outTs), fmtDur(ms), msToHrs(ms)]);
+    });
+    const totalMs = sumMs(done);
+    rows.push(['', '', '', 'TOTAL', fmtDur(totalMs), msToHrs(totalMs)]);
+    downloadCSV(rows, `attendance_${PERSONS[idx].key}_${new Date().toISOString().slice(0,10)}.csv`);
+  }
+
+  // ── Export CSV (all persons) ──────────────────────────────────
+  function exportAllCSV() {
+    const rows = [['Person','Date','Clock In','Clock Out','Duration (hh:mm:ss)','Total Hours']];
+    PERSONS.forEach((p, idx) => {
+      const done = getRecords(idx).filter(r => r.outTs);
+      done.forEach(r => {
+        const ms = r.outTs - r.inTs;
+        rows.push([p.name, fmtDate(r.inTs), fmtTime(r.inTs), fmtTime(r.outTs), fmtDur(ms), msToHrs(ms)]);
+      });
+      const totalMs = sumMs(done);
+      if (done.length) rows.push(['', '', '', `${p.name} TOTAL`, fmtDur(totalMs), msToHrs(totalMs)]);
+    });
+    downloadCSV(rows, `attendance_all_${new Date().toISOString().slice(0,10)}.csv`);
+  }
+
+  // Prefix time/date-like values with \t so Excel renders them as plain text (avoids ########)
+  function safeCell(c) {
+    const s = String(c);
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s.trim()) || /\w{3}.+\d{1,2}/.test(s)) {
+      return `"\t${s}"`;
+    }
+    return `"${s}"`;
+  }
+
+  function downloadCSV(rows, filename) {
+    const csv = rows.map(r => r.map(c => safeCell(c)).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = filename;
+    a.click();
+  }
+
+  // ── Render ───────────────────────────────────────────────────
+  function renderCurrentPerson() {
+    const idx = currentPerson;
+
+    if (idx === null) {
+      document.getElementById('tablePersonName').textContent = '— Select a person';
+      document.getElementById('logBody').innerHTML = `<tr><td colspan="6"><div class="empty-state">Select a person above to view their log</div></td></tr>`;
+      document.getElementById('recCount').textContent = '0 records';
+      document.getElementById('statToday').textContent = '—';
+      document.getElementById('statWeek').textContent = '—';
+      document.getElementById('statMonth').textContent = '—';
+      document.getElementById('statDays').textContent = '0';
+      document.getElementById('btnIn').disabled = true;
+      document.getElementById('btnOut').disabled = true;
+      document.getElementById('sessionBanner').classList.remove('show');
+      return;
+    }
+
+    const records = getRecords(idx);
+    const active  = getActive(idx);
+    const now     = new Date();
     const todayStr = now.toDateString();
-    const done     = records.filter(r => r.outTs);
-    const todayMs  = sumMs(done.filter(r => new Date(r.inTs).toDateString() === todayStr));
-    const weekMs   = sumMs(done.filter(r => new Date(r.inTs) >= sow(now)));
-    const monthMs  = sumMs(done.filter(r => new Date(r.inTs) >= som(now)));
-    const totalMs  = sumMs(done);
-    const days     = new Set(done.map(r => new Date(r.inTs).toDateString())).size;
-    lastMonthMs    = monthMs;
+    const done    = records.filter(r => r.outTs);
 
-    // Top stats
+    const todayMs = sumMs(done.filter(r => new Date(r.inTs).toDateString() === todayStr));
+    const weekMs  = sumMs(done.filter(r => new Date(r.inTs) >= sow(now)));
+    const monthMs = sumMs(done.filter(r => new Date(r.inTs) >= som(now)));
+    const days    = new Set(done.map(r => new Date(r.inTs).toDateString())).size;
+
     document.getElementById('statToday').textContent = todayMs ? fmtDur(todayMs) : '—';
     document.getElementById('statWeek').textContent  = weekMs  ? fmtDur(weekMs)  : '—';
     document.getElementById('statMonth').textContent = monthMs ? fmtDur(monthMs) : '—';
     document.getElementById('statDays').textContent  = days;
 
-    // Hero salary
-    document.getElementById('heroMonth').textContent  = now.toLocaleString([], { month:'long', year:'numeric' });
-    document.getElementById('heroAmount').textContent = toMoney(monthMs);
-    document.getElementById('heroHrs').textContent    = toHrs(monthMs) + ' worked this month';
-    document.getElementById('rateVal').textContent    = RATE.toFixed(4);
+    document.getElementById('tablePersonName').textContent = PERSONS[idx].name;
+    document.getElementById('btnIn').disabled  = !!active;
+    document.getElementById('btnOut').disabled = !active;
 
-    // Sub cards
-    const sc = (id, hid, ms) => {
-      document.getElementById(id).textContent  = ms > 0 ? toMoney(ms) : '—';
-      document.getElementById(hid).textContent = toHrs(ms);
-    };
-    sc('earnToday','earnTodayH', todayMs);
-    sc('earnWeek', 'earnWeekH',  weekMs);
-    sc('earnMonth','earnMonthH', monthMs);
-    sc('earnTotal','earnTotalH', totalMs);
+    if (active) {
+      document.getElementById('sessionBanner').classList.add('show');
+      document.getElementById('sessionText').textContent = 'Session in progress — ' + fmtDur(Date.now() - active.inTs);
+    } else {
+      document.getElementById('sessionBanner').classList.remove('show');
+    }
 
-    // Table
     const all = active ? [active, ...records] : [...records];
     document.getElementById('recCount').textContent = records.length + ' record' + (records.length !== 1 ? 's' : '');
+
     const body = document.getElementById('logBody');
     if (!all.length) {
-      body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No records yet — click Clock In to start tracking</div></td></tr>`;
+      body.innerHTML = `<tr><td colspan="6"><div class="empty-state">No records yet — click Clock In to start</div></td></tr>`;
       return;
     }
-    body.innerHTML = all.map(r => {
+
+    const totalDone = records.filter(r => r.outTs);
+    const totalMs   = sumMs(totalDone);
+
+    const rows = all.map(r => {
       const isActive = !r.outTs;
-      const durCell  = isActive ? `<span class="live-dur" data-in="${r.inTs}">—</span>` : fmtDur(r.outTs-r.inTs);
-      const badge    = isActive ? `<span class="badge badge-active"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span> Active</span>` : `<span class="badge badge-done">Done</span>`;
-      const del      = isActive ? '' : `<button class="del-btn" onclick="deleteRecord(${r.id})">&#x2715;</button>`;
+      const durCell  = isActive ? `<span class="live-dur" data-in="${r.inTs}">—</span>` : fmtDur(r.outTs - r.inTs);
+      const hrsCell  = isActive ? '—' : msToHrs(r.outTs - r.inTs);
+      const badge    = isActive
+        ? `<span class="badge badge-active"><span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span> Active</span>`
+        : `<span class="badge badge-done">Done</span>`;
+      const del      = isActive ? '' : `<button class="del-btn" onclick="deleteRecord(${idx}, ${r.id})">&#x2715;</button>`;
       return `<tr><td>${fmtDate(r.inTs)}</td><td>${fmtTime(r.inTs)}</td><td>${r.outTs ? fmtTime(r.outTs) : '<span style="color:var(--muted)">—</span>'}</td><td>${durCell}</td><td>${badge}</td><td>${del}</td></tr>`;
-    }).join('');
+    });
+
+    // Total hours row
+    rows.push(`<tr class="total-row"><td colspan="2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;">Total Hours</td><td></td><td style="color:var(--accent);font-weight:600;">${fmtDur(totalMs)}</td><td style="color:var(--accent);">${msToHrs(totalMs)} hrs</td><td></td></tr>`);
+
+    body.innerHTML = rows.join('');
   }
 
-  if (active) {
-    document.getElementById('btnIn').disabled  = true;
-    document.getElementById('btnOut').disabled = false;
-    document.getElementById('sessionBanner').classList.add('show');
-  }
-
+  // ── Tick ─────────────────────────────────────────────────────
   setInterval(() => {
-    document.getElementById('liveClock').textContent = new Date().toLocaleString([], { weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    document.querySelectorAll('.live-dur[data-in]').forEach(el => { el.textContent = fmtDur(Date.now()-Number(el.dataset.in)); });
-    if (active) document.getElementById('sessionText').textContent = 'Session in progress — ' + fmtDur(Date.now()-active.inTs);
-    render();
+    document.getElementById('liveClock').textContent = new Date().toLocaleString([], {
+      weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'
+    });
+    document.querySelectorAll('.live-dur[data-in]').forEach(el => {
+      el.textContent = fmtDur(Date.now() - Number(el.dataset.in));
+    });
+    if (currentPerson !== null) {
+      const active = getActive(currentPerson);
+      if (active) {
+        document.getElementById('sessionText').textContent = 'Session in progress — ' + fmtDur(Date.now() - active.inTs);
+      }
+    }
+    updatePersonButtons();
   }, 1000);
 
-  render();
+  // ── Init ─────────────────────────────────────────────────────
+  updatePersonButtons();
+  renderCurrentPerson();
 </script>
 </body>
 </html>
